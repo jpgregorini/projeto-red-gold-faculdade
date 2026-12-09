@@ -6,20 +6,6 @@ carne bovina em quartos, processa em cortes e vende o produto embalado.
 O sistema funciona como um PWA (Progressive Web App): pode ser instalado no celular
 ou no computador e continua abrindo mesmo sem internet.
 
-## Como rodar
-
-Precisa do Node.js 22 ou mais novo.
-
-```
-npm install
-npm start
-```
-
-Depois abra http://localhost:3000 no navegador.
-
-O banco de dados é um arquivo SQLite (`dados.db`) criado sozinho na primeira vez que
-o servidor roda. Os produtos iniciais também são cadastrados nessa hora.
-
 ## O que o sistema faz
 
 **Lotes:** cada descarga de caminhão é um lote. O lote passa por três etapas:
@@ -34,6 +20,32 @@ o servidor roda. Os produtos iniciais também são cadastrados nessa hora.
 
 Para cada lote o sistema calcula o peso de chegada, o percentual de perda e o peso final.
 
+**Nota fiscal do lote:** cada lote pode ter a NF de compra. Dá para escolher o PDF da nota
+e clicar em "Ler com IA": o servidor manda o PDF para a API da Anthropic (Claude), que devolve
+número, emitente, data, quantidade de peças, peso e valor. Os campos lidos ficam em amarelo
+para conferir antes de salvar. Sem a chave da API os campos são preenchidos à mão.
+
+Depois de salva, a nota é comparada com o que chegou:
+
+- peças da nota x quartos lançados;
+- peso da nota x peso da balança. Se a diferença passar de 0,5% é preciso escrever uma
+  justificativa;
+- valor: o sistema calcula o preço por kg da nota e quanto daria pelo peso da balança,
+  mostrando a diferença em reais.
+
+A IA só lê o PDF. As contas da comparação são feitas pelo sistema (`conferencia.js`).
+
+**Etiquetas:** cada lançamento de produção tem um botão "Etiquetas", que abre uma página para
+imprimir:
+
+- etiqueta do pacote (85 x 128 mm): uma por embalagem, com o corte, peso do pacote, lote,
+  fabricação, validade (12 meses) e conservação;
+- etiqueta da caixa de 20 kg (100 x 150 mm): os pacotes são divididos em caixas de até 20 kg.
+  Cada etiqueta mostra o peso líquido, quantos pacotes tem dentro, lote, datas e "caixa X de N".
+  A última caixa pode ter menos pacotes.
+
+A impressão é feita pelo próprio navegador.
+
 **Produtos:** cadastro dos cortes que a empresa produz. Produto inativo não aparece para
 lançar produção.
 
@@ -43,6 +55,19 @@ lançar produção.
 
 **Saldo:** quanto tem de cada produto, em embalagens e em quilos
 (produção menos saídas).
+
+## Chave da API (leitura da nota)
+
+Copie `.env.exemplo` para `.env` e coloque a chave da Anthropic em `ANTHROPIC_API_KEY`.
+O `.env` não vai para o git. O `npm start` já carrega esse arquivo.
+
+## Testes
+
+```
+npm test
+```
+
+Testa a comparação da nota com o recebido e a divisão dos pacotes em caixas.
 
 ## PWA
 
@@ -63,12 +88,16 @@ lançar produção.
 ## Estrutura
 
 ```
+test/              testes (node --test)
 server.js          inicia o servidor e registra as rotas
 banco.js           abre o banco e cria as tabelas
+conferencia.js     compara a nota fiscal com o que foi recebido
+leitor-nf.js       manda o PDF da nota para a IA e devolve os campos lidos
 rotas/             uma rota da API por assunto
 public/            arquivos do front
   css/estilo.css
   js/comum.js      funções usadas em todas as páginas
+  js/caixas.js     divide os pacotes em caixas de 20 kg
   js/*.js          um arquivo por página
   manifest.json
   sw.js

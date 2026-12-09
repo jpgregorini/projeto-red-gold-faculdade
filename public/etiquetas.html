@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a0404">
+  <title>Etiquetas - Red Gold</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icones/icone-192.png">
+  <link rel="apple-touch-icon" href="/icones/icone-192.png">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <link rel="stylesheet" href="/css/etiquetas.css">
+  <style id="tamanho-pagina"></style>
+</head>
+<body>
+  <header>
+    <img src="/icones/icone-192.png" alt="Red Gold">
+    <h1>Red Gold - Estoque</h1>
+    <button id="botao-instalar" hidden>Instalar app</button>
+  </header>
+  <nav id="menu"></nav>
+  <div id="aviso-offline" hidden>Sem conexão. Os dados podem estar desatualizados.</div>
+  <main>
+    <a href="/index.html" class="voltar" id="link-voltar">&larr; Voltar para o lote</a>
+    <h2>Etiquetas</h2>
+    <p class="erro" id="erro" hidden></p>
+
+    <div class="card" id="controles">
+      <p id="descricao-producao"></p>
+      <form id="form-etiquetas">
+        <label>Tipo de etiqueta
+          <select id="tipo">
+            <option value="pacote">Pacote (85 x 128 mm)</option>
+            <option value="caixa">Caixa de 20 kg (100 x 150 mm)</option>
+          </select>
+        </label>
+        <button type="submit">Imprimir</button>
+      </form>
+      <p id="quantidade"></p>
+    </div>
+
+    <div id="etiquetas"></div>
+  </main>
+  <script src="/js/comum.js"></script>
+  <script src="/js/caixas.js"></script>
+  <script src="/js/etiquetas.js"></script>
+</body>
+</html>

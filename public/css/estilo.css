@@ -141,7 +141,8 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 10px;
   font-size: 16px;
   border: 1px solid #ccc;
@@ -268,6 +269,57 @@ tr.total td {
   border-radius: 6px;
   margin-top: 10px;
   width: 100%;
+}
+
+.aviso {
+  background: #fff3cd;
+  color: #7a5a00;
+  padding: 10px;
+  border-radius: 6px;
+  margin: 0;
+  width: 100%;
+}
+
+label.largo {
+  flex-basis: 100%;
+}
+
+textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
+input.lido {
+  background: #fff8e1;
+  border-color: #e8ad42;
+}
+
+#form-nota {
+  margin-top: 12px;
+}
+
+h3.subtitulo {
+  margin-top: 20px;
+}
+
+.dentro {
+  color: #1b6b3a;
+  font-weight: bold;
+}
+
+.fora {
+  color: #9b1c1c;
+  font-weight: bold;
+}
+
+a.botao-link {
+  display: inline-block;
+  color: #4a0404;
+  border: 1px solid #4a0404;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  text-decoration: none;
 }
 
 .acoes {

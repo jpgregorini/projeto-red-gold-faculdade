@@ -1,4 +1,4 @@
-const NOME_CACHE = 'red-gold-estoque-v1'
+const NOME_CACHE = 'red-gold-estoque-v3'
 
 const ARQUIVOS = [
   '/',
@@ -8,7 +8,9 @@ const ARQUIVOS = [
   '/producao.html',
   '/saidas.html',
   '/saldo.html',
+  '/etiquetas.html',
   '/css/estilo.css',
+  '/css/etiquetas.css',
   '/js/comum.js',
   '/js/lotes.js',
   '/js/lote.js',
@@ -16,6 +18,8 @@ const ARQUIVOS = [
   '/js/producao.js',
   '/js/saidas.js',
   '/js/saldo.js',
+  '/js/caixas.js',
+  '/js/etiquetas.js',
   '/manifest.json',
   '/icones/icone-192.png',
   '/icones/icone-512.png'

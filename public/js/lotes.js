@@ -35,7 +35,13 @@ document.getElementById('botao-novo-lote').addEventListener('click', async () =>
     const lote = await api('POST', '/lotes')
     location.href = '/lote.html?id=' + lote.id
   } catch (erro) {
-    mostrarErro('erro', semConexao(erro) ? 'É preciso estar conectado para abrir um recebimento.' : erro.message)
+    if (!navigator.onLine) {
+      mostrarErro('erro', 'É preciso estar conectado para abrir um recebimento.')
+    } else if (erro instanceof TypeError) {
+      mostrarErro('erro', 'O servidor não respondeu. Verifique se ele está rodando com npm start.')
+    } else {
+      mostrarErro('erro', erro.message)
+    }
   }
 })
 

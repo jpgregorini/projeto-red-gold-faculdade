@@ -54,6 +54,21 @@ db.exec(`
   )
 `)
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS notas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lote_id INTEGER NOT NULL UNIQUE REFERENCES lotes(id) ON DELETE CASCADE,
+    numero TEXT NOT NULL,
+    emitente TEXT NOT NULL,
+    emissao TEXT NOT NULL,
+    pecas INTEGER NOT NULL,
+    peso REAL NOT NULL,
+    valor REAL NOT NULL,
+    justificativa TEXT,
+    criada_em TEXT NOT NULL
+  )
+`)
+
 const produtosIniciais = [
   'Picanha',
   'Alcatra',

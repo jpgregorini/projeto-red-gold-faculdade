@@ -3,6 +3,17 @@ const CHAVE_PENDENTES = 'quartosPendentes'
 
 let lote = null
 let produtos = []
+let notaEditada = false
+
+const CAMPOS_NOTA = ['numero', 'emitente', 'emissao', 'pecas', 'peso', 'valor']
+const NOMES_CAMPOS = {
+  numero: 'número',
+  emitente: 'emitente',
+  emissao: 'emissão',
+  pecas: 'peças',
+  peso: 'peso',
+  valor: 'valor'
+}
 
 function lerPendentes() {
   try {
@@ -127,7 +138,10 @@ function mostrarProducao() {
       '<td>' + escapar(registro.produto) + '</td>' +
       '<td class="numero">' + registro.embalagens + '</td>' +
       '<td class="numero">' + formatarPeso(registro.peso) + '</td>' +
-      '<td class="numero">' + (podeExcluir ? '<button class="secundario pequeno">Excluir</button>' : '') + '</td>'
+      '<td class="numero">' +
+        '<a class="botao-link" href="/etiquetas.html?producao=' + registro.id + '">Etiquetas</a> ' +
+        (podeExcluir ? '<button class="secundario pequeno">Excluir</button>' : '') +
+      '</td>'
     if (podeExcluir) {
       linha.querySelector('button').addEventListener('click', async () => {
         if (!confirm('Excluir esta produção?')) return
@@ -145,6 +159,101 @@ function mostrarProducao() {
   if (lote.producao.length === 0) {
     lista.innerHTML = '<tr><td colspan="5" class="vazio">Nenhuma produção lançada.</td></tr>'
   }
+}
+
+function campoNota(nome) {
+  return document.getElementById('nota-' + nome)
+}
+
+function comSinal(valor, formatar) {
+  if (valor > 0) return '+' + formatar(valor)
+  return formatar(valor)
+}
+
+function atualizarJustificativa() {
+  const peso = Number(campoNota('peso').value)
+  let precisa = false
+  if (peso > 0) {
+    const percentual = Math.abs((lote.pesoChegada - peso) / peso * 100)
+    precisa = Math.round(percentual * 100) / 100 > 0.5
+  }
+  const temTexto = campoNota('justificativa').value.trim() !== ''
+  document.getElementById('campo-justificativa').hidden = !precisa && !temTexto
+}
+
+function mostrarNota() {
+  const finalizado = lote.status === 'Finalizado'
+  document.getElementById('form-leitura').hidden = finalizado
+  document.getElementById('botao-salvar-nota').hidden = finalizado
+  for (const nome of CAMPOS_NOTA.concat('justificativa')) {
+    campoNota(nome).disabled = finalizado
+  }
+
+  if (lote.nota && !notaEditada) {
+    for (const nome of CAMPOS_NOTA) {
+      campoNota(nome).value = lote.nota[nome]
+      campoNota(nome).classList.remove('lido')
+    }
+    campoNota('justificativa').value = lote.nota.justificativa || ''
+  }
+  atualizarJustificativa()
+  mostrarComparativo()
+}
+
+function mostrarComparativo() {
+  const comparativo = lote.comparativo
+  document.getElementById('comparativo').hidden = !comparativo
+  if (!comparativo) return
+
+  const linhas = [
+    ['Peças', comparativo.pecasNf, comparativo.pecasRecebidas, comSinal(comparativo.diferencaPecas, String)],
+    ['Peso', formatarPeso(comparativo.pesoNf), formatarPeso(comparativo.pesoBalanca),
+      comSinal(comparativo.diferencaPeso, formatarPeso) + ' (' + comSinal(comparativo.percentualPeso, formatarPercentual) + ')'],
+    ['Valor', formatarDinheiro(comparativo.valorNf), formatarDinheiro(comparativo.valorPelaBalanca),
+      comSinal(comparativo.diferencaValor, formatarDinheiro)]
+  ]
+  const lista = document.getElementById('lista-comparativo')
+  lista.innerHTML = ''
+  for (const linha of linhas) {
+    const tr = document.createElement('tr')
+    tr.innerHTML =
+      '<td>' + linha[0] + '</td>' +
+      '<td class="numero">' + linha[1] + '</td>' +
+      '<td class="numero">' + linha[2] + '</td>' +
+      '<td class="numero">' + linha[3] + '</td>'
+    lista.appendChild(tr)
+  }
+
+  let texto = 'Preço da nota: ' + formatarDinheiro(comparativo.precoKg) + ' por kg. '
+  if (comparativo.diferencaValor < 0) {
+    texto += 'Pelo peso da balança a nota cobra ' + formatarDinheiro(-comparativo.diferencaValor) + ' a mais do que chegou. '
+  } else if (comparativo.diferencaValor > 0) {
+    texto += 'Pelo peso da balança chegou ' + formatarDinheiro(comparativo.diferencaValor) + ' a mais do que a nota cobra. '
+  }
+  const resultado = document.getElementById('resultado-comparativo')
+  if (comparativo.precisaJustificativa) {
+    resultado.innerHTML = escapar(texto) + '<span class="fora">Diferença de peso acima de 0,5%.</span>'
+  } else {
+    resultado.innerHTML = escapar(texto) + '<span class="dentro">Peso dentro do limite de 0,5%.</span>'
+  }
+  if (comparativo.diferencaPecas !== 0) {
+    resultado.innerHTML += ' <span class="fora">Quantidade de peças não bate com a nota.</span>'
+  }
+}
+
+function lerArquivoBase64(arquivo) {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader()
+    leitor.onload = () => resolve(leitor.result.split(',')[1])
+    leitor.onerror = () => reject(new Error('Não foi possível abrir o arquivo'))
+    leitor.readAsDataURL(arquivo)
+  })
+}
+
+function avisoLeitura(mensagem) {
+  const aviso = document.getElementById('aviso-leitura')
+  aviso.textContent = mensagem || ''
+  aviso.hidden = !mensagem
 }
 
 function mostrarBotoes() {
@@ -183,6 +292,7 @@ async function carregarLote() {
     mostrarResumo()
     mostrarQuartos()
     mostrarProducao()
+    mostrarNota()
     mostrarBotoes()
   } catch (erro) {
     mostrarErro('erro', semConexao(erro) ? 'Sem conexão e este lote ainda não foi aberto neste aparelho.' : erro.message)
@@ -302,6 +412,79 @@ document.getElementById('botao-reabrir').addEventListener('click', async () => {
     await carregarLote()
   } catch (erro) {
     mostrarErro('erro', semConexao(erro) ? 'Sem conexão: tente de novo quando a rede voltar.' : erro.message)
+  }
+})
+
+document.getElementById('form-leitura').addEventListener('submit', async (evento) => {
+  evento.preventDefault()
+  avisoLeitura('')
+  const arquivo = document.getElementById('arquivo-nota').files[0]
+  if (!arquivo) {
+    avisoLeitura('Escolha o PDF da nota.')
+    return
+  }
+  if (arquivo.size > 10 * 1024 * 1024) {
+    avisoLeitura('O PDF passa de 10 MB.')
+    return
+  }
+
+  const botao = document.getElementById('botao-ler')
+  botao.disabled = true
+  botao.textContent = 'Lendo...'
+  try {
+    const pdf = await lerArquivoBase64(arquivo)
+    const dados = await api('POST', '/lotes/' + loteId + '/nota/ler', { pdf: pdf })
+    const faltando = []
+    for (const nome of CAMPOS_NOTA) {
+      if (dados[nome] === null || dados[nome] === undefined) {
+        faltando.push(NOMES_CAMPOS[nome])
+        continue
+      }
+      campoNota(nome).value = dados[nome]
+      campoNota(nome).classList.add('lido')
+    }
+    notaEditada = true
+    atualizarJustificativa()
+    let mensagem = 'Campos em amarelo foram lidos do PDF. Confira antes de salvar.'
+    if (faltando.length > 0) {
+      mensagem += ' Não consegui ler: ' + faltando.join(', ') + '.'
+    }
+    avisoLeitura(mensagem)
+  } catch (erro) {
+    avisoLeitura(semConexao(erro) ? 'Sem conexão: a leitura com IA precisa de internet.' : erro.message)
+  } finally {
+    botao.disabled = false
+    botao.textContent = 'Ler com IA'
+  }
+})
+
+document.getElementById('form-nota').addEventListener('input', (evento) => {
+  notaEditada = true
+  evento.target.classList.remove('lido')
+  atualizarJustificativa()
+})
+
+document.getElementById('form-nota').addEventListener('submit', async (evento) => {
+  evento.preventDefault()
+  mostrarErro('erro-nota', '')
+  try {
+    await api('PUT', '/lotes/' + loteId + '/nota', {
+      numero: campoNota('numero').value,
+      emitente: campoNota('emitente').value,
+      emissao: campoNota('emissao').value,
+      pecas: Number(campoNota('pecas').value),
+      peso: Number(campoNota('peso').value),
+      valor: Number(campoNota('valor').value),
+      justificativa: campoNota('justificativa').value
+    })
+    notaEditada = false
+    avisoLeitura('')
+    await carregarLote()
+  } catch (erro) {
+    if (!semConexao(erro) && erro.message.includes('justificativa')) {
+      document.getElementById('campo-justificativa').hidden = false
+    }
+    mostrarErro('erro-nota', semConexao(erro) ? 'Sem conexão: tente de novo quando a rede voltar.' : erro.message)
   }
 })
 

@@ -21,6 +21,14 @@ rotas.get('/producao', (req, res) => {
   res.json(listarProducao())
 })
 
+rotas.get('/producao/:id', (req, res) => {
+  const registro = listarProducao('id', req.params.id)[0]
+  if (!registro) {
+    return res.status(404).json({ erro: 'Produção não encontrada' })
+  }
+  res.json(registro)
+})
+
 rotas.post('/producao', (req, res) => {
   const loteId = Number(req.body.loteId)
   const produtoId = Number(req.body.produtoId)

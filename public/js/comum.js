@@ -13,7 +13,7 @@ function montarMenu() {
     const link = document.createElement('a')
     link.href = '/' + pagina.arquivo
     link.textContent = pagina.nome
-    if (pagina.arquivo === atual || (atual === 'lote.html' && pagina.arquivo === 'index.html')) {
+    if (pagina.arquivo === atual || ((atual === 'lote.html' || atual === 'etiquetas.html') && pagina.arquivo === 'index.html')) {
       link.className = 'ativo'
     }
     menu.appendChild(link)
@@ -46,6 +46,13 @@ function formatarPeso(valor) {
     return '-'
   }
   return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kg'
+}
+
+function formatarDinheiro(valor) {
+  if (valor === null || valor === undefined) {
+    return '-'
+  }
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
 function formatarPercentual(valor) {

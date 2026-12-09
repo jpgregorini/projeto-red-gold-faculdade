@@ -1,6 +1,7 @@
 const express = require('express')
 const crypto = require('crypto')
 const db = require('../banco')
+const { conferenciaDoLote } = require('./notas')
 
 const rotas = express.Router()
 
@@ -72,6 +73,10 @@ rotas.get('/lotes/:id', (req, res) => {
   const dados = montarLote(lote)
   dados.quartos = quartos
   dados.producao = producao
+
+  const conferencia = conferenciaDoLote(lote.id)
+  dados.nota = conferencia.nota
+  dados.comparativo = conferencia.comparativo
   res.json(dados)
 })
 

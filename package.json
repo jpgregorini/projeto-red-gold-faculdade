@@ -4,10 +4,12 @@
   "description": "Sistema de estoque da Red Gold (PWA)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test"
   },
   "license": "MIT",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "express": "^5.1.0"
   }
 }

@@ -67,6 +67,59 @@
       </div>
     </div>
 
+    <div class="card" id="secao-nota">
+      <h3>Nota fiscal</h3>
+      <form id="form-leitura">
+        <label>PDF da nota
+          <input id="arquivo-nota" type="file" accept="application/pdf">
+        </label>
+        <button type="submit" id="botao-ler" class="secundario">Ler com IA</button>
+        <p class="aviso" id="aviso-leitura" hidden></p>
+      </form>
+      <form id="form-nota">
+        <label>Número
+          <input id="nota-numero" required>
+        </label>
+        <label>Emitente
+          <input id="nota-emitente" required>
+        </label>
+        <label>Emissão
+          <input id="nota-emissao" type="date" required>
+        </label>
+        <label>Peças
+          <input id="nota-pecas" type="number" step="1" min="1" inputmode="numeric" required>
+        </label>
+        <label>Peso (kg)
+          <input id="nota-peso" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+        </label>
+        <label>Valor (R$)
+          <input id="nota-valor" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+        </label>
+        <label id="campo-justificativa" class="largo" hidden>Justificativa da diferença de peso
+          <textarea id="nota-justificativa" rows="2"></textarea>
+        </label>
+        <button type="submit" id="botao-salvar-nota">Salvar nota</button>
+        <p class="erro" id="erro-nota" hidden></p>
+      </form>
+      <div id="comparativo" hidden>
+        <h3 class="subtitulo">Nota x recebido</h3>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th class="numero">Nota</th>
+                <th class="numero">Recebido</th>
+                <th class="numero">Diferença</th>
+              </tr>
+            </thead>
+            <tbody id="lista-comparativo"></tbody>
+          </table>
+        </div>
+        <p id="resultado-comparativo"></p>
+      </div>
+    </div>
+
     <div class="card" id="secao-perda" hidden>
       <h3>Perda</h3>
       <form id="form-perda">

@@ -1,0 +1,135 @@
+#etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.etiqueta {
+  background: #fff;
+  color: #000;
+  border: 1px dashed #999;
+  padding: 5mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+
+.etiqueta.pacote {
+  width: 85mm;
+  height: 128mm;
+}
+
+.etiqueta.caixa {
+  width: 100mm;
+  height: 150mm;
+}
+
+.etiqueta .marca {
+  background: #000;
+  color: #fff;
+  text-align: center;
+  font-size: 9mm;
+  font-weight: bold;
+  letter-spacing: 1mm;
+  padding: 2mm 0;
+}
+
+.etiqueta .tipo-carne {
+  text-align: center;
+  font-size: 4mm;
+  font-weight: bold;
+}
+
+.etiqueta .produto {
+  border: 0.6mm solid #000;
+  border-radius: 3mm;
+  text-align: center;
+  font-size: 8mm;
+  font-weight: bold;
+  padding: 3mm 2mm;
+}
+
+.etiqueta .peso {
+  text-align: center;
+  font-size: 9mm;
+  font-weight: bold;
+}
+
+.etiqueta .peso span {
+  display: block;
+  font-size: 3.5mm;
+}
+
+.etiqueta .conteudo {
+  text-align: center;
+  font-size: 4.5mm;
+  font-weight: bold;
+}
+
+.etiqueta table.datas {
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 4mm;
+}
+
+.etiqueta table.datas td {
+  padding: 1mm 0;
+  border-bottom: 0.3mm solid #000;
+}
+
+.etiqueta table.datas td:last-child {
+  text-align: right;
+  font-weight: bold;
+}
+
+.etiqueta .numero-caixa {
+  border: 0.6mm solid #000;
+  text-align: center;
+  font-size: 8mm;
+  font-weight: bold;
+  padding: 2mm 0;
+}
+
+.etiqueta .conservacao {
+  margin-top: auto;
+  text-align: center;
+  font-size: 3mm;
+  font-weight: bold;
+}
+
+.etiqueta .empresa {
+  text-align: center;
+  font-size: 3mm;
+}
+
+@media print {
+  header,
+  nav,
+  #aviso-offline,
+  .voltar,
+  h2,
+  #controles,
+  #erro {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  main {
+    padding: 0;
+    max-width: none;
+  }
+
+  #etiquetas {
+    display: block;
+  }
+
+  .etiqueta {
+    border: none;
+    break-after: page;
+  }
+}
