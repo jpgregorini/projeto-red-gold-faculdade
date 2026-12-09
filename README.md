@@ -61,6 +61,16 @@ lançar produção.
 Copie `.env.exemplo` para `.env` e coloque a chave da Anthropic em `ANTHROPIC_API_KEY`.
 O `.env` não vai para o git. O `npm start` já carrega esse arquivo.
 
+## Dados de demonstração
+
+```
+npm run demo
+```
+
+Apaga lotes, produção, saídas e notas e coloca dados fictícios dos últimos 2 meses
+(os produtos continuam). O último lote fica em "Recebendo" e o penúltimo em processamento
+sem nota fiscal, para mostrar o recebimento e a leitura da nota.
+
 ## Testes
 
 ```

@@ -1,4 +1,4 @@
-const NOME_CACHE = 'red-gold-estoque-v3'
+const NOME_CACHE = 'red-gold-estoque-v4'
 
 const ARQUIVOS = [
   '/',
